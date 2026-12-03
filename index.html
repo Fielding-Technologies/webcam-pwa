@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>CamGroups</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>CamGroups</h1>
+      <button id="add-group-btn" class="icon-btn" aria-label="Add group">+</button>
+    </header>
+
+    <main id="main-content">
+      <!-- Groups list or group detail rendered here -->
+    </main>
+
+    <!-- Viewer modal -->
+    <div id="viewer" class="modal hidden">
+      <div class="viewer-header">
+        <button id="close-viewer" class="icon-btn">✕</button>
+        <h2 id="viewer-title">Webcam</h2>
+      </div>
+      <div id="viewer-content" class="viewer-body"></div>
+    </div>
+
+    <!-- Add/Edit Group modal -->
+    <div id="group-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="group-modal-title">New Group</h2>
+        <input id="group-name" type="text" placeholder="Group name" maxlength="60">
+        <textarea id="group-desc" placeholder="Description (optional)" rows="3" maxlength="200"></textarea>
+        <div class="modal-actions">
+          <button id="cancel-group" class="btn secondary">Cancel</button>
+          <button id="save-group" class="btn primary">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Webcam modal -->
+    <div id="webcam-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>Add Webcam</h2>
+        <div class="tabs">
+          <button class="tab active" data-tab="url">Custom URL</button>
+          <button class="tab" data-tab="public">Browse Public</button>
+        </div>
+        <div id="tab-url" class="tab-panel">
+          <input id="cam-name" type="text" placeholder="Name for this cam" maxlength="60">
+          <input id="cam-url" type="url" placeholder="https://... stream URL">
+          <select id="cam-type">
+            <option value="auto">Auto-detect</option>
+            <option value="mjpeg">MJPEG / Image stream</option>
+            <option value="hls">HLS (.m3u8)</option>
+            <option value="youtube">YouTube embed</option>
+            <option value="iframe">Generic iframe</option>
+            <option value="snapshot">Snapshot (refresh)</option>
+          </select>
+          <button id="add-custom-cam" class="btn primary full">Add to Group</button>
+        </div>
+        <div id="tab-public" class="tab-panel hidden">
+          <input id="public-search" type="search" placeholder="Search public cams...">
+          <div id="public-list" class="scroll-list"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="close-webcam-modal" class="btn secondary full">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
