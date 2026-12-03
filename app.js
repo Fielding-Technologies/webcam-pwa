@@ -18,19 +18,26 @@ const CURATED_PUBLIC = [
   // Add more as needed
 ];
 
+// Seed data from area-cams-backup.json (transformed to nested format)
+const SEED_BACKUP = {
+  groups: [
+    { id: "9cd1a305-4b90-44c7-9d3a-93cb964d30b0", name: "Idaho Falls to Alpine", description: "", webcams: [] },
+    { id: "a2d65844-107d-4127-9051-de592359e1eb", name: "I-15 to Salt Lake City", description: "", webcams: [] },
+    { id: "ba099026-460f-408c-99be-20082ec00f94", name: "Local Ski Resorts", description: "", webcams: [] },
+    { id: "cbc961d3-55c9-4ff8-95b0-d3408330e76e", name: "Cabin", description: "", webcams: [
+      { id: "2eabd3d7-a1cb-4260-ac0f-984345e4d5a6", name: "Palisades", url: "https://511.idaho.gov/map/Cctv/66.C1--2", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/66.C1--2" }
+    ] }
+  ]
+};
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) state.groups = JSON.parse(raw);
   } catch (e) { console.warn(e); }
   if (!state.groups.length) {
-    // Seed one example group
-    state.groups.push({
-      id: crypto.randomUUID(),
-      name: "My Favorites",
-      description: "Add your favorite public cams here",
-      webcams: []
-    });
+    // Seed with backup groups + Palisades cam
+    state.groups = SEED_BACKUP.groups;
     saveState();
   }
 }
@@ -99,6 +106,7 @@ function renderGroupDetail(container) {
 }
 
 function getThumb(cam) {
+  if (cam.thumb) return cam.thumb;
   if (cam.type === 'mjpeg' || cam.type === 'snapshot') return cam.url;
   return ''; // no thumb for others
 }
@@ -140,7 +148,7 @@ function openViewer(cam) {
       content.appendChild(iframe);
     }
   } else {
-    // iframe fallback
+    // iframe / page fallback
     const iframe = document.createElement('iframe');
     iframe.src = cam.url;
     iframe.allowFullscreen = true;
