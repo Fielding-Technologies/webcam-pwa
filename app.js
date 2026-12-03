@@ -18,15 +18,32 @@ const CURATED_PUBLIC = [
   // Add more as needed
 ];
 
-// Seed data from area-cams-backup.json (transformed to nested format)
+// Seed data from complete area-cams-backup.json (transformed to nested format)
 const SEED_BACKUP = {
   groups: [
-    { id: "9cd1a305-4b90-44c7-9d3a-93cb964d30b0", name: "Idaho Falls to Alpine", description: "", webcams: [] },
+    {
+      id: "9cd1a305-4b90-44c7-9d3a-93cb964d30b0",
+      name: "Idaho Falls - Alpine",
+      description: "",
+      webcams: [
+        { id: "6a5c1e56-cf89-4173-9a4b-177ab58034b5", name: "Ririe", url: "https://511.idaho.gov/map/Cctv/208?t=1796085612", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/208?t=1796085612" },
+        { id: "a3f8f508-9086-4111-8a83-41f93252a364", name: "Ririe", url: "https://511.idaho.gov/map/Cctv/210?t=1796085612", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/210?t=1796085612" },
+        { id: "1252b976-ff17-4375-9848-b38f47f03313", name: "Antelope Flats", url: "https://511.idaho.gov/map/Cctv/955?t=1796085612#1796085688081", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/955?t=1796085612#1796085688081" },
+        { id: "f4003986-f774-48be-8619-db743bcd67a0", name: "Palisades", url: "https://511.idaho.gov/map/Cctv/919?t=1796085612#1796085735993", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/919?t=1796085612#1796085735993" },
+        { id: "79df2f04-e01b-4d26-911b-3f9bbc23ee9a", name: "Alpine", url: "https://511.idaho.gov/map/Cctv/900?t=1796085848", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/900?t=1796085848" },
+        { id: "a99d76f9-16ec-401e-84a2-b7e494bb636a", name: "Pinecreek Pass", url: "https://511.idaho.gov/map/Cctv/987?t=1796085975", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/987?t=1796085975" }
+      ]
+    },
     { id: "a2d65844-107d-4127-9051-de592359e1eb", name: "I-15 to Salt Lake City", description: "", webcams: [] },
     { id: "ba099026-460f-408c-99be-20082ec00f94", name: "Local Ski Resorts", description: "", webcams: [] },
-    { id: "cbc961d3-55c9-4ff8-95b0-d3408330e76e", name: "Cabin", description: "", webcams: [
-      { id: "2eabd3d7-a1cb-4260-ac0f-984345e4d5a6", name: "Palisades", url: "https://511.idaho.gov/map/Cctv/66.C1--2", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/66.C1--2" }
-    ] }
+    {
+      id: "cbc961d3-55c9-4ff8-95b0-d3408330e76e",
+      name: "Cabin",
+      description: "",
+      webcams: [
+        { id: "2eabd3d7-a1cb-4260-ac0f-984345e4d5a6", name: "Palisades", url: "https://511.idaho.gov/map/Cctv/66.C1--2", type: "iframe", source: "backup", thumb: "https://511.idaho.gov/map/Cctv/66.C1--2" }
+      ]
+    }
   ]
 };
 
@@ -36,7 +53,7 @@ function loadState() {
     if (raw) state.groups = JSON.parse(raw);
   } catch (e) { console.warn(e); }
   if (!state.groups.length) {
-    // Seed with backup groups + Palisades cam
+    // Seed with full backup groups + cameras
     state.groups = SEED_BACKUP.groups;
     saveState();
   }
