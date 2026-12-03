@@ -1,0 +1,34 @@
+{
+  "groups": [
+    {
+      "id": "9cd1a305-4b90-44c7-9d3a-93cb964d30b0",
+      "name": "Idaho Falls to Alpine",
+      "sort": 0
+    },
+    {
+      "id": "a2d65844-107d-4127-9051-de592359e1eb",
+      "name": "I-15 to Salt Lake City",
+      "sort": 1
+    },
+    {
+      "id": "ba099026-460f-408c-99be-20082ec00f94",
+      "name": "Local Ski Resorts",
+      "sort": 2
+    },
+    {
+      "id": "cbc961d3-55c9-4ff8-95b0-d3408330e76e",
+      "name": "Cabin",
+      "sort": 3
+    }
+  ],
+  "cams": [
+    {
+      "id": "2eabd3d7-a1cb-4260-ac0f-984345e4d5a6",
+      "groupId": "cbc961d3-55c9-4ff8-95b0-d3408330e76e",
+      "name": "Palisades",
+      "url": "https://511.idaho.gov/map/Cctv/66.C1--2",
+      "type": "page",
+      "thumb": "https://511.idaho.gov/map/Cctv/66.C1--2"
+    }
+  ]
+}
