@@ -9,6 +9,7 @@
   --danger: #f87171;
   --radius: 12px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -121,6 +122,7 @@ header h1 {
 .btn.full { width: 100%; }
 .btn:hover { opacity: 0.9; }
 
+/* Bottom-sheet style for add/edit modals */
 .modal {
   position: fixed;
   inset: 0;
@@ -143,28 +145,56 @@ header h1 {
   overflow-y: auto;
 }
 
+/* Full-screen webcam viewer */
+#viewer.modal {
+  align-items: stretch;
+  background: #000;
+  flex-direction: column;
+}
+
 .viewer-header {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--surface);
+  padding: calc(0.75rem + var(--safe-top)) 1rem 0.75rem;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(8px);
   position: sticky;
   top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.viewer-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .viewer-body {
   background: #000;
-  min-height: 60dvh;
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  position: relative;
 }
 
-.viewer-body img, .viewer-body video, .viewer-body iframe {
+.viewer-body img,
+.viewer-body video,
+.viewer-body iframe {
   width: 100%;
-  max-height: 70dvh;
+  height: 100%;
   object-fit: contain;
+  border: none;
+}
+
+.viewer-body iframe {
+  background: #000;
 }
 
 input, textarea, select {
