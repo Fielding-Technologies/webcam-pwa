@@ -1,7 +1,7 @@
 {
-  "name": "CamGroups",
-  "short_name": "CamGroups",
-  "description": "Group and customize public webcams",
+  "name": "Fielding Tech - Weather App",
+  "short_name": "Fielding Tech",
+  "description": "Group and customize public webcams and weather cams",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",
