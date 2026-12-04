@@ -1,4 +1,4 @@
-# CamGroups - Mobile-First PWA Webcam Grouper
+# Fielding Tech - Weather App
 
 A simple Progressive Web App that lets you create custom groups of webcams with your own names and descriptions. Under each group you can:
 
