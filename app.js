@@ -1,15 +1,17 @@
 // Fielding Tech Weather App - Mobile-first webcam grouper
-const STORAGE_KEY = 'camgroups-data-v2'; // new key for master+user merge
+const STORAGE_KEY = 'camgroups-data-v2';
 const MASTER_URL = 'master-template.json';
 
 const state = {
   groups: [],
-  userGroups: [], // only user-created groups + user-added cams
+  userGroups: [],
   currentGroupId: null,
   editingGroupId: null,
+  editingCamId: null,
   publicCams: [],
   publicLoaded: false,
-  masterLoaded: false
+  masterLoaded: false,
+  deferredPrompt: null
 };
 
 const CURATED_PUBLIC = [
@@ -22,30 +24,30 @@ const CURATED_PUBLIC = [
 async function loadMasterAndMerge() {
   let master = { groups: [] };
   try {
-    const res = await fetch(MASTER_URL + '?t=' + Date.now()); // cache-bust
+    const res = await fetch(MASTER_URL + '?t=' + Date.now());
     if (res.ok) master = await res.json();
   } catch (e) {
     console.warn('Could not load master template', e);
   }
 
-  // Load user-only data
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) state.userGroups = JSON.parse(raw);
   } catch (e) { console.warn(e); }
 
-  // Merge: start with master groups, then overlay user additions
   const merged = (master.groups || []).map(mg => {
     const userGroup = state.userGroups.find(ug => ug.id === mg.id);
     const userCams = userGroup ? (userGroup.webcams || []).filter(c => c.source !== 'master') : [];
+    // Also respect locally hidden master cams
+    const hidden = (userGroup && userGroup.hiddenIds) || [];
+    const masterCams = (mg.webcams || []).filter(c => !hidden.includes(c.id));
     return {
       ...mg,
       isMaster: true,
-      webcams: [...(mg.webcams || []), ...userCams]
+      webcams: [...masterCams, ...userCams]
     };
   });
 
-  // Add any purely user-created groups
   const userOnlyGroups = state.userGroups.filter(ug => !ug.isMaster && !(master.groups || []).some(mg => mg.id === ug.id));
   merged.push(...userOnlyGroups);
 
@@ -56,14 +58,19 @@ async function loadMasterAndMerge() {
 }
 
 function saveUserState() {
-  // Only persist non-master groups and user-added cameras
   const toSave = state.groups
-    .filter(g => !g.isMaster || g.webcams.some(c => c.source !== 'master'))
-    .map(g => ({
-      ...g,
-      webcams: (g.webcams || []).filter(c => c.source !== 'master')
-    }))
-    .filter(g => g.webcams.length || !g.isMaster);
+    .map(g => {
+      const userCams = (g.webcams || []).filter(c => c.source !== 'master');
+      const hiddenIds = g.isMaster
+        ? (state.userGroups.find(ug => ug.id === g.id)?.hiddenIds || [])
+        : [];
+      return {
+        ...g,
+        webcams: userCams,
+        hiddenIds
+      };
+    })
+    .filter(g => g.webcams.length || g.hiddenIds?.length || !g.isMaster);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
 }
 
@@ -74,6 +81,7 @@ function render() {
   } else {
     renderGroupsList(main);
   }
+  updateInstallButton();
 }
 
 function renderGroupsList(container) {
@@ -116,6 +124,10 @@ function renderGroupDetail(container) {
         <div style="flex:1">
           <h3>${escapeHtml(cam.name)}</h3>
         </div>
+        <div class="actions-row" style="margin:0">
+          <button class="small-btn" onclick="event.stopPropagation(); editCam('${cam.id}')">Edit</button>
+          <button class="small-btn danger" onclick="event.stopPropagation(); deleteCam('${cam.id}')">Delete</button>
+        </div>
       </div>
     `).join('') : '<div class="empty-state"><p>No webcams in this group yet</p></div>'}
   `;
@@ -123,6 +135,44 @@ function renderGroupDetail(container) {
   container.querySelectorAll('.cam-card').forEach(el => {
     el.addEventListener('click', () => openViewer(group.webcams.find(c => c.id === el.dataset.id)));
   });
+}
+
+function editCam(id) {
+  const group = state.groups.find(g => g.id === state.currentGroupId);
+  const cam = group?.webcams.find(c => c.id === id);
+  if (!cam) return;
+  state.editingCamId = id;
+  document.getElementById('cam-name').value = cam.name;
+  document.getElementById('cam-url').value = cam.url;
+  document.getElementById('cam-type').value = cam.type || 'auto';
+  document.getElementById('webcam-modal').classList.remove('hidden');
+  // Switch to URL tab
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.tab[data-tab="url"]').classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-url').classList.remove('hidden');
+}
+
+function deleteCam(id) {
+  const group = state.groups.find(g => g.id === state.currentGroupId);
+  if (!group) return;
+  const cam = group.webcams.find(c => c.id === id);
+  if (!cam) return;
+
+  if (cam.source === 'master') {
+    // Hide master cam locally
+    let userGroup = state.userGroups.find(ug => ug.id === group.id);
+    if (!userGroup) {
+      userGroup = { id: group.id, hiddenIds: [] };
+      state.userGroups.push(userGroup);
+    }
+    userGroup.hiddenIds = userGroup.hiddenIds || [];
+    if (!userGroup.hiddenIds.includes(id)) userGroup.hiddenIds.push(id);
+  }
+
+  group.webcams = group.webcams.filter(c => c.id !== id);
+  saveUserState();
+  render();
 }
 
 function openViewer(cam) {
@@ -185,6 +235,9 @@ function openGroupModal(group = null) {
 }
 
 function openWebcamModal() {
+  state.editingCamId = null;
+  document.getElementById('cam-name').value = '';
+  document.getElementById('cam-url').value = '';
   document.getElementById('webcam-modal').classList.remove('hidden');
   loadPublicIfNeeded();
 }
@@ -253,14 +306,28 @@ function renderPublicList(filter = '') {
 function addWebcamToCurrent(cam) {
   const group = state.groups.find(g => g.id === state.currentGroupId);
   if (!group) return;
-  const newCam = {
-    id: crypto.randomUUID(),
-    ...cam,
-    type: detectType(cam.url, cam.type),
-    source: 'user'
-  };
-  group.webcams = group.webcams || [];
-  group.webcams.push(newCam);
+
+  if (state.editingCamId) {
+    // Edit existing
+    const existing = group.webcams.find(c => c.id === state.editingCamId);
+    if (existing) {
+      existing.name = cam.name;
+      existing.url = cam.url;
+      existing.type = detectType(cam.url, cam.type);
+      if (existing.source === 'master') existing.source = 'user'; // promote override
+    }
+    state.editingCamId = null;
+  } else {
+    const newCam = {
+      id: crypto.randomUUID(),
+      ...cam,
+      type: detectType(cam.url, cam.type),
+      source: 'user'
+    };
+    group.webcams = group.webcams || [];
+    group.webcams.push(newCam);
+  }
+
   saveUserState();
   render();
 }
@@ -293,6 +360,23 @@ function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, m => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[m]));
 }
 
+// Install prompt
+function updateInstallButton() {
+  const btn = document.getElementById('install-btn');
+  if (!btn) return;
+  if (state.deferredPrompt) {
+    btn.classList.remove('hidden');
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  state.deferredPrompt = e;
+  updateInstallButton();
+});
+
 // Event listeners
 document.getElementById('add-group-btn').addEventListener('click', () => openGroupModal());
 document.getElementById('save-group').addEventListener('click', () => {
@@ -318,6 +402,7 @@ document.getElementById('close-viewer').addEventListener('click', () => {
 });
 document.getElementById('close-webcam-modal').addEventListener('click', () => {
   document.getElementById('webcam-modal').classList.add('hidden');
+  state.editingCamId = null;
 });
 document.getElementById('add-custom-cam').addEventListener('click', () => {
   const name = document.getElementById('cam-name').value.trim() || 'Custom Cam';
@@ -329,6 +414,17 @@ document.getElementById('add-custom-cam').addEventListener('click', () => {
   document.getElementById('cam-name').value = '';
   document.getElementById('cam-url').value = '';
 });
+
+const installBtn = document.getElementById('install-btn');
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!state.deferredPrompt) return;
+    state.deferredPrompt.prompt();
+    const { outcome } = await state.deferredPrompt.userChoice;
+    state.deferredPrompt = null;
+    updateInstallButton();
+  });
+}
 
 // Tabs
 document.querySelectorAll('.tab').forEach(tab => {
