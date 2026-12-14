@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Fielding Tech Weather</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .admin-wrap { max-width: 700px; margin: 0 auto; padding: 1rem; }
+    .admin-section { background: var(--surface); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+    .cam-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .cam-row input { flex: 1; margin: 0; }
+    .login-box { max-width: 360px; margin: 4rem auto; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="login" class="login-box">
+    <h2>Admin Login</h2>
+    <input id="password" type="password" placeholder="Password" style="margin:1rem 0">
+    <button id="login-btn" class="btn primary full">Login</button>
+    <p id="login-error" style="color:#f87171; margin-top:0.75rem" class="hidden">Wrong password</p>
+  </div>
+
+  <div id="admin" class="admin-wrap hidden">
+    <header style="margin-bottom:1rem">
+      <h1>Master Template Admin</h1>
+      <a href="/" class="btn secondary">← Back to App</a>
+    </header>
+
+    <div id="groups-container"></div>
+
+    <button id="add-group" class="btn secondary full" style="margin-bottom:1rem">+ Add Group</button>
+    <button id="download" class="btn primary full">Download master-template.json</button>
+    <p style="color:var(--text-muted); margin-top:1rem; font-size:0.9rem">
+      Download the file and send it to me (or commit it to the repo) so the update goes live for all users.
+    </p>
+  </div>
+
+  <script>
+    const ADMIN_PASS = 'fielding2026'; // change this if you want
+    let master = { version: 1, groups: [] };
+
+    document.getElementById('login-btn').onclick = () => {
+      const pw = document.getElementById('password').value;
+      if (pw === ADMIN_PASS) {
+        document.getElementById('login').classList.add('hidden');
+        document.getElementById('admin').classList.remove('hidden');
+        loadMaster();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    };
+
+    async function loadMaster() {
+      try {
+        const res = await fetch('master-template.json?t=' + Date.now());
+        if (res.ok) master = await res.json();
+      } catch (e) { console.warn(e); }
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const container = document.getElementById('groups-container');
+      container.innerHTML = master.groups.map((g, gi) => `
+        <div class="admin-section" data-gi="${gi}">
+          <input value="${escape(g.name)}" placeholder="Group name" data-field="name" style="font-weight:600; margin-bottom:0.5rem">
+          <input value="${escape(g.description || '')}" placeholder="Description" data-field="description" style="margin-bottom:0.75rem">
+          <div class="cams">
+            ${(g.webcams || []).map((c, ci) => `
+              <div class="cam-row" data-ci="${ci}">
+                <input value="${escape(c.name)}" placeholder="Camera name" data-field="name">
+                <input value="${escape(c.url)}" placeholder="URL" data-field="url">
+                <button class="small-btn danger" onclick="removeCam(${gi}, ${ci})">✕</button>
+              </div>
+            `).join('')}
+          </div>
+          <button class="small-btn" onclick="addCam(${gi})" style="margin-top:0.5rem">+ Add Camera</button>
+          <button class="small-btn danger" onclick="removeGroup(${gi})" style="margin-left:0.5rem">Delete Group</button>
+        </div>
+      `).join('');
+
+      // Attach live update listeners
+      container.querySelectorAll('input').forEach(inp => {
+        inp.oninput = () => {
+          const section = inp.closest('.admin-section');
+          const gi = +section.dataset.gi;
+          const field = inp.dataset.field;
+          const camRow = inp.closest('.cam-row');
+          if (camRow) {
+            const ci = +camRow.dataset.ci;
+            master.groups[gi].webcams[ci][field] = inp.value;
+          } else {
+            master.groups[gi][field] = inp.value;
+          }
+        };
+      });
+    }
+
+    function escape(s) { return String(s || '').replace(/"/g, '"'); }
+
+    window.addCam = (gi) => {
+      master.groups[gi].webcams = master.groups[gi].webcams || [];
+      master.groups[gi].webcams.push({
+        id: crypto.randomUUID(),
+        name: 'New Camera',
+        url: 'https://',
+        type: 'iframe',
+        source: 'master'
+      });
+      renderAdmin();
+    };
+
+    window.removeCam = (gi, ci) => {
+      master.groups[gi].webcams.splice(ci, 1);
+      renderAdmin();
+    };
+
+    window.removeGroup = (gi) => {
+      if (confirm('Delete this group?')) {
+        master.groups.splice(gi, 1);
+        renderAdmin();
+      }
+    };
+
+    document.getElementById('add-group').onclick = () => {
+      master.groups.push({
+        id: crypto.randomUUID(),
+        name: 'New Group',
+        description: '',
+        isMaster: true,
+        webcams: []
+      });
+      renderAdmin();
+    };
+
+    document.getElementById('download').onclick = () => {
+      master.version = (master.version || 1) + 1;
+      const blob = new Blob([JSON.stringify(master, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'master-template.json';
+      a.click();
+    };
+  </script>
+</body>
+</html>
