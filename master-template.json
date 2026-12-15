@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "groups": [
     {
       "id": "9cd1a305-4b90-44c7-9d3a-93cb964d30b0",
@@ -7,12 +7,8 @@
       "description": "",
       "isMaster": true,
       "webcams": [
-        { "id": "6a5c1e56-cf89-4173-9a4b-177ab58034b5", "name": "Ririe", "url": "https://511.idaho.gov/map/Cctv/208?t=1796085612", "type": "iframe", "source": "master" },
-        { "id": "a3f8f508-9086-4111-8a83-41f93252a364", "name": "Ririe", "url": "https://511.idaho.gov/map/Cctv/210?t=1796085612", "type": "iframe", "source": "master" },
-        { "id": "1252b976-ff17-4375-9848-b38f47f03313", "name": "Antelope Flats", "url": "https://511.idaho.gov/map/Cctv/955?t=1796085612#1796085688081", "type": "iframe", "source": "master" },
-        { "id": "f4003986-f774-48be-8619-db743bcd67a0", "name": "Palisades", "url": "https://511.idaho.gov/map/Cctv/919?t=1796085612#1796085735993", "type": "iframe", "source": "master" },
-        { "id": "79df2f04-e01b-4d26-911b-3f9bbc23ee9a", "name": "Alpine", "url": "https://511.idaho.gov/map/Cctv/900?t=1796085848", "type": "iframe", "source": "master" },
-        { "id": "a99d76f9-16ec-401e-84a2-b7e494bb636a", "name": "Pinecreek Pass", "url": "https://511.idaho.gov/map/Cctv/987?t=1796085975", "type": "iframe", "source": "master" }
+        { "id": "6a5c1e56-cf89-4173-9a4b-177ab58034b5", "name": "Ririe - East", "url": "https://511.idaho.gov/map/Cctv/208?t=1796085612", "type": "iframe", "source": "master" },
+        { "id": "a3f8f508-9086-4111-8a83-41f93252a364", "name": "Ririe - West", "url": "https://511.idaho.gov/map/Cctv/210?t=1796085612", "type": "iframe", "source": "master" }
       ]
     },
     {
@@ -21,15 +17,25 @@
       "description": "",
       "isMaster": true,
       "webcams": [
-        { "id": "8b8fde35-4fc6-4999-8902-c8bb4cd7fec3", "name": "Idaho Falls", "url": "https://511.idaho.gov/map/Cctv/944?t=1797204325", "type": "iframe", "source": "master" },
-        { "id": "26433ee8-3bc6-4f7a-8030-47d496c7bbf4", "name": "Hells half acre", "url": "https://511.idaho.gov/map/Cctv/905?t=1797204419", "type": "iframe", "source": "master" },
-        { "id": "cc7197a0-0eff-48a7-9696-522373a27c71", "name": "Fort Hall", "url": "https://511.idaho.gov/map/Cctv/884?t=1797204524", "type": "iframe", "source": "master" },
-        { "id": "aa52fe38-b818-4ab6-a508-8bd4553115bb", "name": "Pocatello", "url": "https://511.idaho.gov/map/Cctv/873?t=1797204552", "type": "iframe", "source": "master" },
-        { "id": "2f49ae94-7f0a-43cd-beef-8e7c1981102f", "name": "McCammon", "url": "https://511.idaho.gov/map/Cctv/858?t=1797204587", "type": "iframe", "source": "master" },
-        { "id": "412d5b68-c4b4-4803-b505-c5f1e0c96c60", "name": "Malad Pass", "url": "https://511.idaho.gov/map/Cctv/554?t=1797204624", "type": "iframe", "source": "master" },
-        { "id": "82f17cee-c947-4fc6-87dd-a88fffbe3c9f", "name": "UT/ID Border - Samaria", "url": "https://511.idaho.gov/map/Cctv/257?t=1797204675", "type": "iframe", "source": "master" },
-        { "id": "0771db0e-1dc0-4b79-9f09-c99db96d389c", "name": "Portage", "url": "https://www.udottraffic.utah.gov/map/Cctv/136844", "type": "iframe", "source": "master" },
-        { "id": "6f66e03a-e59e-4b6d-a7d6-9a89dc10685c", "name": "Brigham City", "url": "https://www.udottraffic.utah.gov/map/Cctv/136394", "type": "iframe", "source": "master" }
+        { "id": "2ffe2368-e692-4620-97f5-253797fb0314", "name": "Ogden", "url": "https://udottraffic.utah.gov/map/Cctv/177586?t=1797343960", "type": "iframe", "source": "master" }
+      ]
+    },
+    {
+      "id": "9ce99aad-76c4-467a-85d7-3e3d28ea6123",
+      "name": "I80 - Wyoming",
+      "description": "",
+      "isMaster": true,
+      "webcams": [
+        { "id": "1291d1f2-4429-4236-adcd-856cc1604ad2", "name": "Evanston", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMStBMzErNk96eDV0Y0F0Q01SdU5SUTdBcHdXVFhqVEozUHlYcUREV1RlUzhiWlJwd041MWdPV2xyMUNpTWwwZ1FxNUlHc05qNHRMN2c9PQ==", "type": "iframe", "source": "master" },
+        { "id": "405e248f-8d4b-4684-8033-0649b727e773", "name": "Little American", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMStyNEd5UDJTU2g4TjA1a1RqMzdXRFRvSDJZbnBucjlYS3VqM1VEcDJRUG5WbER2MDRKUERUNERmYnM5bzhEY1g5VHVZd0hNZFg5MU44S09obGRiOEVJRzBsYW1mek0zclU9", "type": "iframe", "source": "master" },
+        { "id": "2765e700-352f-4baf-9e2d-c105dd33849a", "name": "Green River", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMThzbm5ab0habmxodEJDMWx0YnBVZlhCYWREQVF1b043V1ZCeENWUUVLL1dHSVNWWVVUTWptbGkrVkhjVVBzUCt5dUR6ajl4SU5ZQUt0RU42WFBiVHNxUnpobjM0R0Jib0E9", "type": "iframe", "source": "master" },
+        { "id": "a5a0c507-4afe-413f-8597-7dfcfa8c420b", "name": "Rock Springs", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMStxeUNvVVBGOHhWS3BicUluVlROSlgyU0pQY1FiRVNHRmhwK0paQ2NTZ25WbHpLRS9MRmMrOFFNRitzZDRxbkVNeVJ2RWxxdFpKYXRoMWpCKzA2aXdhZXpqUUkzZXIzMW89", "type": "iframe", "source": "master" },
+        { "id": "d52899a6-6e08-49ae-9d36-43d8ac9a6145", "name": "Tipton", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMTlEdEQrN3lUYnVnTUlRZm1wOE01QjhHaDRWQlFpeXUrVHBWVEVEcCtCTmp4VW9QeCtGUVdTdkRsSlo0MUdDazl5RFVIQkRFYnZSK0E9PQ==", "type": "iframe", "source": "master" },
+        { "id": "686613b5-b194-46bd-a81f-af4a099182ea", "name": "Sinclair", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMThiVlAzbmFRZmozYlFIem5WTENXRlk5RDR5M1BycHRvMk1vYlNIUnhydXZlWDdHcm5HdHBLYzV3R3BlcExQeDFtQlFqeE80WHA1RkE9PQ==", "type": "iframe", "source": "master" },
+        { "id": "4e158c2c-946c-4b97-84f8-f5bf60b7a732", "name": "Elk Mountain", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMTh6MG9UOW90d3FwazU2d0Evblh2UVpQWmcwMURYMDRKNFBoUXJCNTFjNnFTa3A4RHdZT2xjVFkzSHVsR0NsbGhXREh1Z2ZZalQzVVptVGN1cWc1NCtsZTl1VC9yRTRpSW89", "type": "iframe", "source": "master" },
+        { "id": "a17a8f75-6c5b-4dc6-b77d-06333256019d", "name": "Cooper Cove", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMTg0MHozTGdUdHM5U3pWRmZnOE03WGlmNWdGakZvUlFCRWdxdUZ0Wmk5YytHSVJJTHVsQjJhSkZNdGpHbStRbkd4ejhsQ08zRll4SDBZT1BaNUZQU09ZdU5EMzBzUGlRaTA9", "type": "iframe", "source": "master" },
+        { "id": "85a353b8-5c7d-4d17-87ef-aac9474b7590", "name": "Laramie", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMS9uYkI3K0tjNXFwS05Vc25YVnJYWHd0SHFpSUh6cms1N2pXa3BGbDYwdzE1S05hSzBzV3Vmb214blJVMVIxaGVmNjhITjFEVXQ4Zk1hNFp5NE82cnRjbDZPcU1oVXJWOHc9", "type": "iframe", "source": "master" },
+        { "id": "53df1d32-bb0c-421a-9b8f-f3c2d5cf6dc7", "name": "Summit", "url": "https://www.wyoroad.info/web-cam/cache?ref=VTJGc2RHVmtYMTlLSEh3ZE1qYnJhNHJDMEpNU3I1NE9KTWJZMmQvb3JjK3J1bUNneFRtYUhSekYwWjVFSnF6c1h2eFpSdjBMODhDSWorTW45WjZPbEE9PQ==", "type": "iframe", "source": "master" }
       ]
     },
     {
