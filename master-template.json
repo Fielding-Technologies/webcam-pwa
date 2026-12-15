@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "groups": [
     {
       "id": "9cd1a305-4b90-44c7-9d3a-93cb964d30b0",
@@ -17,6 +17,15 @@
       "description": "",
       "isMaster": true,
       "webcams": [
+        { "id": "8b8fde35-4fc6-4999-8902-c8bb4cd7fec3", "name": "Idaho Falls", "url": "https://511.idaho.gov/map/Cctv/944?t=1797204325", "type": "iframe", "source": "master" },
+        { "id": "26433ee8-3bc6-4f7a-8030-47d496c7bbf4", "name": "Hells half acre", "url": "https://511.idaho.gov/map/Cctv/905?t=1797204419", "type": "iframe", "source": "master" },
+        { "id": "cc7197a0-0eff-48a7-9696-522373a27c71", "name": "Fort Hall", "url": "https://511.idaho.gov/map/Cctv/884?t=1797204524", "type": "iframe", "source": "master" },
+        { "id": "aa52fe38-b818-4ab6-a508-8bd4553115bb", "name": "Pocatello", "url": "https://511.idaho.gov/map/Cctv/873?t=1797204552", "type": "iframe", "source": "master" },
+        { "id": "2f49ae94-7f0a-43cd-beef-8e7c1981102f", "name": "McCammon", "url": "https://511.idaho.gov/map/Cctv/858?t=1797204587", "type": "iframe", "source": "master" },
+        { "id": "412d5b68-c4b4-4803-b505-c5f1e0c96c60", "name": "Malad Pass", "url": "https://511.idaho.gov/map/Cctv/554?t=1797204624", "type": "iframe", "source": "master" },
+        { "id": "82f17cee-c947-4fc6-87dd-a88fffbe3c9f", "name": "UT/ID Border - Samaria", "url": "https://511.idaho.gov/map/Cctv/257?t=1797204675", "type": "iframe", "source": "master" },
+        { "id": "0771db0e-1dc0-4b79-9f09-c99db96d389c", "name": "Portage", "url": "https://www.udottraffic.utah.gov/map/Cctv/136844", "type": "iframe", "source": "master" },
+        { "id": "6f66e03a-e59e-4b6d-a7d6-9a89dc10685c", "name": "Brigham City", "url": "https://www.udottraffic.utah.gov/map/Cctv/136394", "type": "iframe", "source": "master" },
         { "id": "2ffe2368-e692-4620-97f5-253797fb0314", "name": "Ogden", "url": "https://udottraffic.utah.gov/map/Cctv/177586?t=1797343960", "type": "iframe", "source": "master" }
       ]
     },
