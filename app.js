@@ -10,8 +10,7 @@ const state = {
   editingCamId: null,
   publicCams: [],
   publicLoaded: false,
-  masterLoaded: false,
-  deferredPrompt: null
+  masterLoaded: false
 };
 
 const CURATED_PUBLIC = [
@@ -38,7 +37,6 @@ async function loadMasterAndMerge() {
   const merged = (master.groups || []).map(mg => {
     const userGroup = state.userGroups.find(ug => ug.id === mg.id);
     const userCams = userGroup ? (userGroup.webcams || []).filter(c => c.source !== 'master') : [];
-    // Also respect locally hidden master cams
     const hidden = (userGroup && userGroup.hiddenIds) || [];
     const masterCams = (mg.webcams || []).filter(c => !hidden.includes(c.id));
     return {
@@ -81,7 +79,6 @@ function render() {
   } else {
     renderGroupsList(main);
   }
-  updateInstallButton();
 }
 
 function renderGroupsList(container) {
@@ -146,7 +143,6 @@ function editCam(id) {
   document.getElementById('cam-url').value = cam.url;
   document.getElementById('cam-type').value = cam.type || 'auto';
   document.getElementById('webcam-modal').classList.remove('hidden');
-  // Switch to URL tab
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.querySelector('.tab[data-tab="url"]').classList.add('active');
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
@@ -160,7 +156,6 @@ function deleteCam(id) {
   if (!cam) return;
 
   if (cam.source === 'master') {
-    // Hide master cam locally
     let userGroup = state.userGroups.find(ug => ug.id === group.id);
     if (!userGroup) {
       userGroup = { id: group.id, hiddenIds: [] };
@@ -308,13 +303,12 @@ function addWebcamToCurrent(cam) {
   if (!group) return;
 
   if (state.editingCamId) {
-    // Edit existing
     const existing = group.webcams.find(c => c.id === state.editingCamId);
     if (existing) {
       existing.name = cam.name;
       existing.url = cam.url;
       existing.type = detectType(cam.url, cam.type);
-      if (existing.source === 'master') existing.source = 'user'; // promote override
+      if (existing.source === 'master') existing.source = 'user';
     }
     state.editingCamId = null;
   } else {
@@ -360,23 +354,6 @@ function escapeHtml(str) {
   return String(str || '').replace(/[&<>"']/g, m => ({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[m]));
 }
 
-// Install prompt
-function updateInstallButton() {
-  const btn = document.getElementById('install-btn');
-  if (!btn) return;
-  if (state.deferredPrompt) {
-    btn.classList.remove('hidden');
-  } else {
-    btn.classList.add('hidden');
-  }
-}
-
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  state.deferredPrompt = e;
-  updateInstallButton();
-});
-
 // Event listeners
 document.getElementById('add-group-btn').addEventListener('click', () => openGroupModal());
 document.getElementById('save-group').addEventListener('click', () => {
@@ -414,17 +391,6 @@ document.getElementById('add-custom-cam').addEventListener('click', () => {
   document.getElementById('cam-name').value = '';
   document.getElementById('cam-url').value = '';
 });
-
-const installBtn = document.getElementById('install-btn');
-if (installBtn) {
-  installBtn.addEventListener('click', async () => {
-    if (!state.deferredPrompt) return;
-    state.deferredPrompt.prompt();
-    const { outcome } = await state.deferredPrompt.userChoice;
-    state.deferredPrompt = null;
-    updateInstallButton();
-  });
-}
 
 // Tabs
 document.querySelectorAll('.tab').forEach(tab => {
