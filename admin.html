@@ -8,8 +8,9 @@
   <style>
     .admin-wrap { max-width: 700px; margin: 0 auto; padding: 1rem; }
     .admin-section { background: var(--surface); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
-    .cam-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+    .cam-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; background: var(--surface-2); padding: 0.4rem; border-radius: 8px; }
     .cam-row input { flex: 1; margin: 0; }
+    .drag-handle { cursor: grab; color: #64748b; padding: 0 0.4rem; user-select: none; }
     .login-box { max-width: 360px; margin: 4rem auto; text-align: center; }
     .hidden { display: none; }
   </style>
@@ -33,12 +34,12 @@
     <button id="add-group" class="btn secondary full" style="margin-bottom:1rem">+ Add Group</button>
     <button id="download" class="btn primary full">Download master-template.json</button>
     <p style="color:var(--text-muted); margin-top:1rem; font-size:0.9rem">
-      Download the file and send it to me (or commit it to the repo) so the update goes live for all users.
+      Drag the ☰ handles to reorder cameras. Download the file and send it to me (or commit it) so the new order goes live for all users.
     </p>
   </div>
 
   <script>
-    const ADMIN_PASS = 'fielding2026'; // change this if you want
+    const ADMIN_PASS = 'fielding2026';
     let master = { version: 1, groups: [] };
 
     document.getElementById('login-btn').onclick = () => {
@@ -66,9 +67,10 @@
         <div class="admin-section" data-gi="${gi}">
           <input value="${escape(g.name)}" placeholder="Group name" data-field="name" style="font-weight:600; margin-bottom:0.5rem">
           <input value="${escape(g.description || '')}" placeholder="Description" data-field="description" style="margin-bottom:0.75rem">
-          <div class="cams">
+          <div class="cams" data-gi="${gi}">
             ${(g.webcams || []).map((c, ci) => `
-              <div class="cam-row" data-ci="${ci}">
+              <div class="cam-row" draggable="true" data-ci="${ci}">
+                <span class="drag-handle">☰</span>
                 <input value="${escape(c.name)}" placeholder="Camera name" data-field="name">
                 <input value="${escape(c.url)}" placeholder="URL" data-field="url">
                 <button class="small-btn danger" onclick="removeCam(${gi}, ${ci})">✕</button>
@@ -80,7 +82,6 @@
         </div>
       `).join('');
 
-      // Attach live update listeners
       container.querySelectorAll('input').forEach(inp => {
         inp.oninput = () => {
           const section = inp.closest('.admin-section');
@@ -94,6 +95,33 @@
             master.groups[gi][field] = inp.value;
           }
         };
+      });
+
+      // Drag-drop for cameras within each group
+      container.querySelectorAll('.cams').forEach(camsEl => {
+        let dragEl = null;
+        camsEl.querySelectorAll('.cam-row').forEach(row => {
+          row.addEventListener('dragstart', () => {
+            dragEl = row;
+            row.style.opacity = '0.5';
+          });
+          row.addEventListener('dragend', () => {
+            row.style.opacity = '1';
+            dragEl = null;
+            const gi = +camsEl.dataset.gi;
+            const newOrder = [...camsEl.querySelectorAll('.cam-row')].map(r => +r.dataset.ci);
+            const reordered = newOrder.map(ci => master.groups[gi].webcams[ci]);
+            master.groups[gi].webcams = reordered;
+            renderAdmin(); // re-render so data-ci indexes stay correct
+          });
+          row.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (!dragEl || dragEl === row) return;
+            const rect = row.getBoundingClientRect();
+            const after = (e.clientY - rect.top) > rect.height / 2;
+            if (after) row.after(dragEl); else row.before(dragEl);
+          });
+        });
       });
     }
 
